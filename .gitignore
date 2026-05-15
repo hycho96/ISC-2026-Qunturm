@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# CUDA-Q / HPC job artifacts
+*.qlog
+*.qasm.cache
+slurm-*.out
+slurm-*.err
+*.sbatch.log
+
+# Editor / OS
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Credentials & secrets
+*.pem
+*.key
+*.token
+secrets/
+credentials/
+
+# Data & results (large outputs — track selectively)
+results/
+data/raw/
+*.hdf5
+*.h5
+*.npy
+*.npz
+
+# Docs build
+docs/_build/
+site/
+
