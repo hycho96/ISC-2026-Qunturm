@@ -1,12 +1,4 @@
 import os
-import httpx
-
-# Patch httpx to skip SSL verification (workaround for missing DNS on <gpu-node> nodes)
-#_orig_init = httpx.Client.__init__
-#def _patched_init(self, *args, **kwargs):
-#    kwargs['verify'] = False
-#    _orig_init(self, *args, **kwargs)
-#httpx.Client.__init__ = _patched_init
 
 from qiskit import QuantumCircuit
 from qiskit import transpile
@@ -14,7 +6,6 @@ from iqm.qiskit_iqm import IQMProvider
 
 # Set up the IQM provider and backend
 iqm_server_url = 'https://<qpu-node>.<private-cluster>.lrz.de/'
-# iqm_server_url = 'https://10.156.163.6/'
 token_file = ".iqmclient_token"
 with open(token_file) as f:
     token = f.read().strip()
