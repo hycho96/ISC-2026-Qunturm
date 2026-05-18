@@ -1,20 +1,21 @@
-import cudaq
 import os
-
 from pathlib import Path
 
-# Set up the iqm server URL and token file path
-# target_url = "https://<qpu-node>.<private-cluster>.lrz.de/"
-target_url = "https://localhost/"
+# Set up token file path
 token_file = ".iqmclient_token"
 target = "iqm"
 with open(token_file) as f:
-    token = f.read()
+    token = f.read().strip()
     print(f"Using token from {token_file}")
     print(f"Token: {token[:4]}...{token[-4:]}")
 
 # Set the IQM token as an environment variable
 os.environ["IQM_TOKEN"] = token
+
+import cudaq
+
+# Set target url
+target_url = "https://<qpu-node>.<private-cluster>.lrz.de/"
 cudaq.set_target(target, url=target_url)
 
 # Define a simple kernel that applies a Hadamard gate to 
