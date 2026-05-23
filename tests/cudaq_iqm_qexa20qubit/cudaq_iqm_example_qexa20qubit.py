@@ -1,8 +1,9 @@
 import os
+import cudaq
 from pathlib import Path
 
 # Set up token file path
-token_file = ".iqmclient_token"
+token_file = "../.iqmclient_qexa_token"
 target = "iqm"
 with open(token_file) as f:
     token = f.read().strip()
@@ -12,10 +13,8 @@ with open(token_file) as f:
 # Set the IQM token as an environment variable
 os.environ["IQM_TOKEN"] = token
 
-import cudaq
-
 # Set target url
-target_url = "https://<qpu-node>.<private-cluster>.lrz.de/"
+target_url = "https://<qpu-node>.<private-cluster>.lrz.de/station"
 cudaq.set_target(target, url=target_url)
 
 # Define a simple kernel that applies a Hadamard gate to 
@@ -27,6 +26,6 @@ def ghz(numQubits:int):
     for i, qubit in enumerate(qubits.front(numQubits - 1)):
         x.ctrl(qubit, qubits[i + 1])
 
-counts = cudaq.sample(ghz, 10)
-for bits, count in counts:
+counts = cudaq.sample(ghz, 4, shots_count=1000)
+for bits, count in counts.items():
     print('Observed {} {} times.'.format(bits, count))

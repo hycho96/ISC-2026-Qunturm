@@ -6,7 +6,7 @@ from iqm.qiskit_iqm import IQMProvider
 
 # Set up the IQM provider and backend
 iqm_server_url = 'https://<qpu-node>.<private-cluster>.lrz.de/'
-token_file = ".iqmclient_eqe1_token"
+token_file = "../.iqmclient_qexa_token"
 with open(token_file) as f:
     token = f.read().strip()
     print(f"Using token from {token_file}")

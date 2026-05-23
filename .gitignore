@@ -56,5 +56,4 @@ docs/_build/
 site/
 
 # Ignore the IQM client token file (if used)
-tests/.iqmclient_token
-
+tests/.iqmclient_*
