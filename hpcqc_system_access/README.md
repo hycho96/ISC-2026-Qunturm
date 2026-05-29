@@ -1,1 +1,0 @@
-### Access to LRZ system and how to submit HPCQC jobs
