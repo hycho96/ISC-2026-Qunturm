@@ -13,7 +13,7 @@ from cupyx.scipy.sparse.linalg import eigsh
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Run GPU-accelerated CSR post-processing for sampled QSCI bitstrings."
+        description="Run CSR post-processing for sampled QSCI bitstrings."
     )
 
     parser.add_argument(
