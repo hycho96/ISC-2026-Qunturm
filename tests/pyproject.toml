@@ -17,6 +17,9 @@ dependencies = [
     "numpy",
 ]
 
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
+
 [[tool.uv.index]]
 name = "nvidia-pypi"
 url = "https://pypi.nvidia.com"
