@@ -16,3 +16,11 @@ dependencies = [
     # Numerical arrays — also a transitive dep of torch and cudaq
     "numpy",
 ]
+
+[[tool.uv.index]]
+name = "nvidia-pypi"
+url = "https://pypi.nvidia.com"
+explicit = true
+
+[tool.uv.sources]
+cudaq = { index = "nvidia-pypi" }
