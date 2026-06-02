@@ -1,6 +1,6 @@
 # Running Tests on LRZ <private-cluster> (<gpu-node> CPU + NVIDIA GPU + IQM QPU)
 
-This guide walks through everything needed to run the example scripts on LRZ <private-cluster>: SSH access, Miniconda setup, conda environment creation, and submitting SLURM jobs that offload circuits to the IQM QPU.
+This guide walks through everything needed to run the example scripts on LRZ <private-cluster>: SSH access, uv setup, virtual environment creation, and submitting SLURM jobs that offload circuits to the IQM QPU.
 
 ---
 
@@ -17,57 +17,40 @@ ssh <gpu-node> -J <username>@<lrz-cluster-gateway>
 
 ---
 
-## 2. Install Miniconda Locally
+## 2. Install uv Locally
 
-Install Miniconda into your home directory — no admin rights needed.
-
-```bash
-# Download the Miniconda installer
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda_install.sh
-
-# Install into ~/conda/x86_64/  (keep this path — job scripts expect it here)
-bash ~/miniconda_install.sh -b -p ~/conda/x86_64
-
-# Remove installer
-rm ~/miniconda_install.sh
-```
-
-Initialize conda for your shell and reload:
+Install uv into your home directory — no admin rights needed.
 
 ```bash
-~/conda/x86_64/bin/conda init bash
-source ~/.bashrc
-```
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-Create a helper script `~/export_conda_env.sh` that the SLURM job scripts source to activate conda:
-
-```bash
-cat > ~/export_conda_env.sh << 'EOF'
-export PATH="$HOME/conda/x86_64/bin:$PATH"
-source $HOME/conda/x86_64/etc/profile.d/conda.sh
-EOF
+# Make uv available in the current shell session
+source $HOME/.local/bin/env
 ```
 
 ---
 
-## 3. Create the Conda Environment
+## 3. Create the Virtual Environment
+
+uv reads `tests/pyproject.toml` and manages the environment automatically. Run once from the `tests/` directory:
 
 ```bash
-# Create a Python 3.11 environment named cudaq-gpu-env
-conda create -y -n cudaq-gpu-env python=3.11
-
-# Activate it
-conda activate cudaq-gpu-env
+cd tests/
+uv sync
 ```
+
+> This creates `tests/.venv/` with Python 3.11 and all pinned dependencies. No separate activation step is needed — the job scripts invoke `uv run`, which uses the environment automatically.
 
 ---
 
 ## 4. Install Required Packages
 
-Install from the provided `requirements.txt`, which can be found at `tests/`:
+Dependencies are declared in `tests/pyproject.toml`. They are installed automatically by `uv sync` (step above). To add or update a package:
 
 ```bash
-pip install -r requirements.txt
+# From the tests/ directory
+uv add <package>       # add a new dependency
+uv lock --upgrade      # re-resolve all versions
 ```
 
 ---
@@ -91,10 +74,10 @@ From inside the `tests/` directory:
 
 ```bash
 # Submit the Qiskit + IQM job
-sbatch jobscript_qiskit_iqm_example.cmd
+sbatch jobscript_qiskit_iqm_example.sh
 
 # Submit the CUDA-Q + IQM job
-sbatch jobscript_cudaq_iqm_example.cmd
+sbatch jobscript_cudaq_iqm_example.sh
 ```
 
 Monitor job status:
@@ -119,9 +102,9 @@ cat cudaq_iqm_<gpu-node>_<jobid>.err
 |------|-------------|
 | `qiskit_iqm_example_run_via_hpcqc.py` | 3-qubit GHZ circuit submitted to IQM QPU via Qiskit |
 | `cudaq_iqm_example_run_via_hpcqc.py` | Same circuit via CUDA-Q IQM target |
-| `jobscript_qiskit_iqm_example.cmd` | SLURM job script for the Qiskit example |
-| `jobscript_cudaq_iqm_example.cmd` | SLURM job script for the CUDA-Q example |
-| `requirements.txt` | Pinned Python dependencies |
+| `jobscript_qiskit_iqm_example.sh` | SLURM job script for the Qiskit example |
+| `jobscript_cudaq_iqm_example.sh` | SLURM job script for the CUDA-Q example |
+| `pyproject.toml` | uv-managed Python dependencies |
 | `.iqmclient_token` | IQM auth token — **not committed, gitignored** |
 
 ---
@@ -132,6 +115,6 @@ cat cudaq_iqm_<gpu-node>_<jobid>.err
 - Check the token file exists and has no trailing whitespace: `cat -A .iqmclient_token` (should not show `$` on a line by itself after the token)
 - For CUDA-Q scripts, the token must be set in the environment before `import cudaq` — the job scripts handle this automatically
 
-**`conda: command not found` in SLURM job**
-- Make sure `~/export_conda_env.sh` exists (see Step 2)
-- The job scripts source this file to set up the conda PATH
+**`uv: command not found` in SLURM job**
+- Make sure uv was installed (see Step 2) and that `$HOME/.local/bin` is on your `PATH`
+- The job scripts prepend `$HOME/.local/bin` to `PATH` automatically
