@@ -1,4 +1,4 @@
-# Running Tests on LRZ <private-cluster> (<gpu-node> CPU + NVIDIA GPU + IQM QPU)
+# Hands-on Examples on HPCQC system at LRZ (<gpu-node> CPU + NVIDIA GPU + IQM QPU)
 
 This guide walks through everything needed to run the example scripts on LRZ <private-cluster>: SSH access, environment setup with `uv`, and submitting SLURM jobs.
 
