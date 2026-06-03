@@ -1,15 +1,14 @@
 # Running Tests on LRZ <private-cluster> (<gpu-node> CPU + NVIDIA GPU + IQM QPU)
 
-This guide walks through everything needed to run the example scripts on LRZ <private-cluster>: SSH access, Miniconda setup, conda environment creation, and submitting SLURM jobs that offload circuits to the IQM QPU.
+This guide walks through everything needed to run the example scripts on LRZ <private-cluster>: SSH access, environment setup with `uv`, and submitting SLURM jobs.
 
 ---
 
 ## 1. SSH Access to <gpu-node> Node (<gpu-node-family>)
 
-<gpu-node> nodes (part of the <private-cluster> system) have tight integration to the IQM QPU server (hosted at `<qpu-node>.<private-cluster>.lrz.de`).
+<gpu-node> nodes have tight integration with the IQM QPU server (`<qpu-node>.<private-cluster>.lrz.de`).
 
 ```bash
-# Log in to a <gpu-node> node jumping via the <private-cluster> login node
 ssh <gpu-node> -J <username>@<lrz-cluster-gateway>
 ```
 
@@ -17,121 +16,72 @@ ssh <gpu-node> -J <username>@<lrz-cluster-gateway>
 
 ---
 
-## 2. Install Miniconda Locally
+## 2. Install uv
 
-Install Miniconda into your home directory — no admin rights needed.
-
-```bash
-# Download the Miniconda installer
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda_install.sh
-
-# Install into ~/conda/x86_64/  (keep this path — job scripts expect it here)
-bash ~/miniconda_install.sh -b -p ~/conda/x86_64
-
-# Remove installer
-rm ~/miniconda_install.sh
-```
-
-Initialize conda for your shell and reload:
+If `uv` is not already available on the node:
 
 ```bash
-~/conda/x86_64/bin/conda init bash
-source ~/.bashrc
-```
-
-Create a helper script `~/export_conda_env.sh` that the SLURM job scripts source to activate conda:
-
-```bash
-cat > ~/export_conda_env.sh << 'EOF'
-export PATH="$HOME/conda/x86_64/bin:$PATH"
-source $HOME/conda/x86_64/etc/profile.d/conda.sh
-EOF
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.local/bin/env
 ```
 
 ---
 
-## 3. Create the Conda Environment
+## 3. Set Up the Python Environment
+
+Navigate to the `II_LRZ-HPCQC/` directory and sync the environment:
 
 ```bash
-# Create a Python 3.11 environment named cudaq-gpu-env
-conda create -y -n cudaq-gpu-env python=3.11
-
-# Activate it
-conda activate cudaq-gpu-env
+cd ~/HPCQC/isc26_tutorial/II_LRZ-HPCQC/
+uv sync
 ```
+
+This creates a `.venv/` folder with all pinned dependencies from `uv.lock`. The SLURM job scripts activate this environment automatically.
 
 ---
 
-## 4. Install Required Packages
+## 4. Set Up the IQM Authentication Token
 
-Install from the provided `requirements.txt`, which can be found at `tests/`:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 5. Set Up the IQM Authentication Token
-
-You will receive an IQM access token for the tutorial session. Save it to a file in the `tests/` directory:
+You will receive an IQM access token for the tutorial session. Save it to a file:
 
 ```bash
-# From inside the tests/ directory
 echo "<your-token-here>" > .iqmclient_token
-chmod 600 .iqmclient_token   # restrict permissions
+chmod 600 .iqmclient_token
 ```
-
 
 ---
 
-## 6. Submit Jobs via SLURM
+## 5. Submit Jobs via SLURM
 
-From inside the `tests/` directory:
+From inside `example1/`:
 
 ```bash
-# Submit the Qiskit + IQM job
-sbatch jobscript_qiskit_iqm_example.cmd
-
-# Submit the CUDA-Q + IQM job
-sbatch jobscript_cudaq_iqm_example.cmd
+cd example1/
+sbatch jobscript_gpu_example1.cmd
 ```
 
 Monitor job status:
 
 ```bash
-squeue -u $USER          # show your jobs in the queue
+squeue -u $USER
 ```
 
-Once the job finishes, check the output and error logs:
+Check output logs once the job finishes:
 
 ```bash
-# Logs are written to the tests/ directory as <jobname>_<jobid>.out / .err
-cat cudaq_iqm_<gpu-node>_<jobid>.out
-cat cudaq_iqm_<gpu-node>_<jobid>.err
+cat job_hmhadamard_gpu_<jobid>.out
+cat job_hmhadamard_gpu_<jobid>.err
 ```
-
----
-
-## File Overview
-
-| File | Description |
-|------|-------------|
-| `qiskit_iqm_example_run_via_hpcqc.py` | 3-qubit GHZ circuit submitted to IQM QPU via Qiskit |
-| `cudaq_iqm_example_run_via_hpcqc.py` | Same circuit via CUDA-Q IQM target |
-| `jobscript_qiskit_iqm_example.cmd` | SLURM job script for the Qiskit example |
-| `jobscript_cudaq_iqm_example.cmd` | SLURM job script for the CUDA-Q example |
-| `requirements.txt` | Pinned Python dependencies |
-| `.iqmclient_token` | IQM auth token — **not committed, gitignored** |
 
 ---
 
 ## Troubleshooting
 
-**401 Unauthorized from IQM server**
-- Check the token file exists and has no trailing whitespace: `cat -A .iqmclient_token` (should not show `$` on a line by itself after the token)
-- For CUDA-Q scripts, the token must be set in the environment before `import cudaq` — the job scripts handle this automatically
+**`uv: command not found`**
+- Run the install command from Step 2 and reload your shell: `source $HOME/.local/bin/env`
 
-**`conda: command not found` in SLURM job**
-- Make sure `~/export_conda_env.sh` exists (see Step 2)
-- The job scripts source this file to set up the conda PATH
+**401 Unauthorized from IQM server**
+- Check the token file has no trailing whitespace: `cat -A .iqmclient_token` (no `$` on a line by itself after the token)
+
+**`.venv` not found in job**
+- Make sure `uv sync` was run from `II_LRZ-HPCQC/` before submitting the job
