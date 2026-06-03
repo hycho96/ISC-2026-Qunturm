@@ -6,7 +6,7 @@ This guide walks through everything needed to run the example scripts on LRZ <pr
 
 ## 1. SSH Access to <gpu-node> Node (<gpu-node-family>)
 
-<gpu-node> nodes have tight integration with the IQM QPU server (`<qpu-node>.<private-cluster>.lrz.de`).
+<gpu-node> nodes at LRZ have tight integration with the IQM QPU server.
 
 ```bash
 ssh <gpu-node> -J <username>@<lrz-cluster-gateway>
