@@ -81,7 +81,7 @@ cat job_hmhadamard_gpu_<jobid>.err
 All changes must be made in `example2/hybrid_qnn.ipynb` and then the script regenerated with:
 
 ```bash
-jupyter nbconvert --to script example2/hybrid_qnn.ipynb --output-dir example2/
+uv run jupyter nbconvert --to script example2/hybrid_qnn.ipynb --output-dir example2/
 ```
 
 Run this from inside `II_LRZ-HPCQC/`. `nbconvert` is listed in `pyproject.toml` and is available after `uv sync`.
