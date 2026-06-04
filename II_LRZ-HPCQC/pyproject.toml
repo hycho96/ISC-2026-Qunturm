@@ -3,19 +3,14 @@ name = "isc26-tutorial"
 version = "0.1.0"
 requires-python = "==3.11.*"
 dependencies = [
-    # CUDA Quantum: Python bindings + CUDA 12 native runtime
     "cudaq==0.14.2",
     "cuda-quantum-cu12>=0.14.0",
-    # IQM connectivity (brings qiskit-iqm as a transitive dependency)
     "iqm-client==34.0.3",
-    # MPI support required on LRZ cluster
     "mpi4py==4.1.1",
-    # Classical ML layer for hybrid_sin_qpu_demo_shots.py
     "torch==2.9.1",
-    # Plotting (hybrid_sin_qpu_demo_shots.py --plot flag)
     "matplotlib",
-    # Numerical arrays — also a transitive dep of torch and cudaq
     "numpy",
+    "nbconvert",
 ]
 
 [tool.uv]
