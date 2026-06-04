@@ -57,3 +57,7 @@ site/
 
 # Ignore the IQM client token file (if used)
 tests/.iqmclient_*
+
+# Don't track this python script: 
+# This file is generated from the notebook using nbconvert.
+II_LRZ-HPCQC/example2/hybrid_qnn.py
