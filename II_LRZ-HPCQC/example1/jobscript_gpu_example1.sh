@@ -12,5 +12,5 @@ echo "----------------------------------------"
 echo "Example to submit cudaq-python job on <gpu-node> nodes"
 echo "----------------------------------------"
 
-uv run python example1-h-matrix-hadamard.py
+uv run python hmatrix_superposition.py
 
