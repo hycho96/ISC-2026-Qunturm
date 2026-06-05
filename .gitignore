@@ -62,3 +62,5 @@ tests/.iqmclient_*
 # These files are generated from the notebook using nbconvert.
 II_LRZ-HPCQC/example1/hmatrix_superposition.py
 II_LRZ-HPCQC/example2/hybrid_qnn.py
+II_LRZ-HPCQC/example1/*.png
+II_LRZ-HPCQC/example2/*.png
