@@ -77,10 +77,13 @@ cat job_hmhadamard_gpu_<jobid>.err
 
 ## For Developers — Regenerating the Python Script
 
-`example2/hybrid_qnn.py` is derived from the notebook and **should not be edited directly**.
-All changes must be made in `example2/hybrid_qnn.ipynb` and then the script regenerated with:
+All changes must be made in `example1/hmatrix_superposition.ipynb` and `example2/hybrid_qnn.ipynb`. 
+Then the python script can be generated with:
 
 ```bash
+cd II_LRZ-HPCQC/
+uv sync
+uv run jupyter nbconvert --to script example1/hmatrix_superposition.ipynb --output-dir example1/
 uv run jupyter nbconvert --to script example2/hybrid_qnn.ipynb --output-dir example2/
 ```
 
