@@ -2,7 +2,7 @@
 
 This module contains the introductory CUDA-Q notebooks and Slurm scripts for the tutorial. The private tutorial target includes GPU and IQM connectivity, but the examples also have a CPU smoke-test path for systems where the private GPU/QPU environment is not available.
 
-Never write account details, passwords, IQM tokens, or token fragments into this repository. Keep tokens in exported environment variables or untracked local files.
+Never write account details, passwords, IQM tokens, token fragments, private hostnames, node names, partitions, or endpoint URLs into this repository. Keep those values in the private attendee handout, exported environment variables, or untracked local files.
 
 ## What Was Validated
 
@@ -103,11 +103,11 @@ MPLBACKEND=Agg python hybrid_qnn.py
 Or submit small CPU jobs to the partition assigned in the private handout:
 
 ```bash
-sbatch -p <cpu_partition> --time=00:10:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example1 && MPLBACKEND=Agg ~/isc26_py311/bin/python hmatrix_superposition.py'
-sbatch -p <cpu_partition> --time=00:15:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example2 && MPLBACKEND=Agg ~/isc26_py311/bin/python hybrid_qnn.py'
+sbatch -p <cpu-partition> --time=00:10:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example1 && MPLBACKEND=Agg ~/isc26_py311/bin/python hmatrix_superposition.py'
+sbatch -p <cpu-partition> --time=00:15:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example2 && MPLBACKEND=Agg ~/isc26_py311/bin/python hybrid_qnn.py'
 ```
 
-Replace `<cpu_partition>` with the private partition name provided for the tutorial.
+Replace `<cpu-partition>` with the private partition name provided for the tutorial.
 
 ## IQM Authentication
 
@@ -118,6 +118,10 @@ export IQM_TOKEN="<tutorial-token>"
 ```
 
 `sbatch` inherits exported variables from the submitting shell. Do not echo the token into logs. Do not commit token files.
+
+## Related Connectivity Checks
+
+The lower-level Qiskit and CUDA-Q IQM connectivity checks live under `../tests`. Those examples now include a uv-managed environment in `tests/pyproject.toml`; see `tests/README.md` for the dedicated workflow.
 
 ## Troubleshooting
 
