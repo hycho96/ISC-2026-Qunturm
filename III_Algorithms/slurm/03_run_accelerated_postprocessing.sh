@@ -4,6 +4,9 @@
 #SBATCH --output=../logs/accelerated_postproc_%j.out
 #SBATCH --error=../logs/accelerated_postproc_%j.err
 
+TUTORIAL_ROOT="${TUTORIAL_ROOT:-$HOME/isc26_tutorial}"
+PYTHON_BIN="${PYTHON_BIN:-$HOME/miniconda3/envs/cudaq-env/bin/python}"
+
 echo "=== Accelerated CSR post-processing ==="
 echo "Host: $(hostname)"
 echo "Date: $(date)"
@@ -11,8 +14,7 @@ echo "GPU:  $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null || e
 echo "Python: $PYTHON_BIN"
 echo ""
 
-PYTHON_BIN="${PYTHON_BIN:-/home/<redacted-user-home>/miniconda3/envs/cudaq-env/bin/python}"
-cd "$HOME/projects/isc26_tutorial/III_Algorithms" || exit 1
+cd "$TUTORIAL_ROOT/III_Algorithms" || exit 1
 mkdir -p results logs
 
 "$PYTHON_BIN" utils/run_csr_postprocessing.py \

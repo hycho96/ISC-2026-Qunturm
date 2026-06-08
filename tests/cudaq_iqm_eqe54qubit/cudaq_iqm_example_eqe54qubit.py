@@ -8,7 +8,7 @@ target = "iqm"
 with open(token_file) as f:
     token = f.read().strip()
     print(f"Using token from {token_file}")
-    print(f"Token: {token[:4]}...{token[-4:]}")
+    print("Token loaded")
 
 # Set the IQM token as an environment variable
 os.environ["IQM_TOKEN"] = token

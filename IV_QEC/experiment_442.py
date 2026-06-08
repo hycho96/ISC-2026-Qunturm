@@ -1,3 +1,24 @@
+import argparse
+import os
+import sys
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Run the CUDA-Q QEC memory experiment.", allow_abbrev=False)
+    parser.add_argument("--cpu-only", action="store_true", help="Run only the qpp-cpu simulation section")
+    parser.add_argument("--shots", type=int, default=1000, help="Shots per logical state")
+    parser.add_argument(
+        "--target-url",
+        default=os.environ.get("IQM_TARGET_URL", "<iqm-target-url>"),
+        help="IQM target URL for the QPU section",
+    )
+    return parser.parse_args()
+
+
+ARGS = parse_args()
+# CUDA-Q parses sys.argv at import time. Strip tutorial script flags first.
+sys.argv = [sys.argv[0]]
+
 import cudaq
 
 @cudaq.kernel
@@ -69,9 +90,7 @@ def process_experiment(target_logical:list[bool], measurements:dict):
     
     return undetected_errors/sum(measurements.values())
 
-import os
-
-shots = 1000
+shots = ARGS.shots
 logical_list = [[a, b] for a in [False, True] for b in [False,True]]
 
 cudaq.set_target("qpp-cpu") # Run on CPU if you don't have access to GPUs
@@ -85,9 +104,21 @@ for logical in logical_list:
     undetected_rate = process_experiment(logical,counts)
     print("Undetected logical errors for state ",  logical, ": ",undetected_rate)
 
-os.environ["IQM_TOKEN"] = input("Input your API token: ")
+if ARGS.cpu_only:
+    print("CPU-only mode requested; skipping QPU section.")
+    raise SystemExit(0)
 
-iqm_url = "<iqm-target-url>" # Run on IQM Resonance cloud machines if you don't currently have access to LRZ EQE
+token = os.environ.get("IQM_TOKEN", "").strip()
+if not token:
+    token = input("Input your API token, or press Enter to skip QPU run: ").strip()
+
+if not token:
+    print("No IQM token provided; skipping QPU section.")
+    raise SystemExit(0)
+
+os.environ["IQM_TOKEN"] = token
+
+iqm_url = ARGS.target_url # Run on IQM Resonance cloud machines if you don't currently have access to LRZ EQE
 #iqm_url = "https://<qpu-node>.<private-cluster>.lrz.de/station"
 
 cudaq.set_target("iqm", url=iqm_url)

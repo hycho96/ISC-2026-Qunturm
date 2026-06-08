@@ -10,11 +10,12 @@ echo "Date: $(date)"
 echo "GPU:  $(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null || echo 'none')"
 echo ""
 
-PYTHON_BIN="${PYTHON_BIN:-/home/<redacted-user-home>/miniconda3/envs/cudaq-env/bin/python}"
+TUTORIAL_ROOT="${TUTORIAL_ROOT:-$HOME/isc26_tutorial}"
+PYTHON_BIN="${PYTHON_BIN:-$HOME/miniconda3/envs/cudaq-env/bin/python}"
 TARGET_URL="${TARGET_URL:-<iqm-target-url>"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/iqm_token}"
 
-cd "$HOME/projects/isc26_tutorial/III_Algorithms" || exit 1
+cd "$TUTORIAL_ROOT/III_Algorithms" || exit 1
 mkdir -p results logs
 
 "$PYTHON_BIN" utils/run_qdrift_sampling.py \
@@ -25,7 +26,7 @@ mkdir -p results logs
     --target-url "$TARGET_URL" \
     --token-file "$TOKEN_FILE" \
     --shots 100 \
-    --t 1 \
+    --evolution-time 1 \
     --n-samples 2 \
     --kmax 2
 

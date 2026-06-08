@@ -10,7 +10,7 @@ token_file = "../.iqmclient_eqe1_token"
 with open(token_file) as f:
     token = f.read().strip()
     print(f"Using token from {token_file}")
-    print(f"Token: {token[:4]}...{token[-4:]}")
+    print("Token loaded")
 os.environ["IQM_TOKEN"] = token
 
 provider = IQMProvider(iqm_server_url)

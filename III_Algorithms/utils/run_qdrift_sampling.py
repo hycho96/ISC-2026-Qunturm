@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -25,18 +26,19 @@ import pandas as pd
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Run qDRIFT sampling with CUDA-Q.")
+    p = argparse.ArgumentParser(description="Run qDRIFT sampling with CUDA-Q.", allow_abbrev=False)
     p.add_argument("--ham-csv", default="results/h2o_ham.csv", help="Hamiltonian CSV")
+    p.add_argument("--refs-csv", default="", help="Reference-state CSV, accepted for Slurm workflow compatibility")
     p.add_argument("--output-csv", required=True, help="Output counts CSV")
     p.add_argument("--num-electrons", type=int, default=10, help="Number of electrons / occupied spin orbitals")
 
-    p.add_argument("--target", default="nvidia", choices=["nvidia", "iqm"], help="CUDA-Q target")
+    p.add_argument("--target", default="nvidia", choices=["qpp-cpu", "nvidia", "iqm"], help="CUDA-Q target")
     p.add_argument("--target-url", default="", help="IQM target URL")
     p.add_argument("--token-file", default=str(Path.home() / "iqm_token"), help="IQM token file")
     p.add_argument("--iqm-emulate", action="store_true", help="Use IQM emulation mode")
 
     p.add_argument("--shots", type=int, default=10000, help="Shots per circuit")
-    p.add_argument("--t", type=float, default=10.0, help="Base evolution time")
+    p.add_argument("--evolution-time", "--t", dest="t", type=float, default=10.0, help="Base evolution time")
     p.add_argument("--n-samples", type=int, default=10, help="qDRIFT samples per circuit")
     p.add_argument("--kmax", type=int, default=10, help="Maximum time/Krylov index")
     p.add_argument("--only-off-diagonal", action="store_true", help="Tutorial mode: sample only X/Y-containing terms")
@@ -89,6 +91,10 @@ def make_qdrift_kernel(nq, ne, words, coeffs, t, n_samples, only_off_diagonal=Fa
 def configure_target(args):
     import cudaq
 
+    if args.target == "qpp-cpu":
+        cudaq.set_target("qpp-cpu")
+        return
+
     if args.target == "nvidia":
         cudaq.set_target("nvidia")
         return
@@ -108,6 +114,9 @@ def configure_target(args):
 
 def main():
     args = parse_args()
+    # CUDA-Q also parses sys.argv at import time. Keep tutorial-specific flags
+    # such as --t from being interpreted as CUDA-Q target options.
+    sys.argv = [sys.argv[0]]
     np.random.seed(args.seed)
 
     import cudaq

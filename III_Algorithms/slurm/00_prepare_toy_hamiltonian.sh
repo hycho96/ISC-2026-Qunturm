@@ -4,11 +4,12 @@
 #SBATCH --output=logs/slurm_%j.out
 #SBATCH --error=logs/slurm_%j.err
 
-cd "$HOME/projects/isc26_tutorial/III_Algorithms" || exit 1
+TUTORIAL_ROOT="${TUTORIAL_ROOT:-$HOME/isc26_tutorial}"
+PYTHON_BIN="${PYTHON_BIN:-$HOME/miniconda3/envs/cudaq-env/bin/python}"
+
+cd "$TUTORIAL_ROOT/III_Algorithms" || exit 1
 
 mkdir -p results logs
-
-PYTHON_BIN="${PYTHON_BIN:-$HOME/miniconda3/envs/cudaq-env/bin/python}"
 
 echo "=== Prepare toy Hamiltonian ==="
 echo "Host: $(hostname)"
