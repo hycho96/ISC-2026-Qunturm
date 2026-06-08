@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=isc26_gpu_qdrift
-#SBATCH --partition=<tutorial-partition>
 #SBATCH --output=../logs/gpu_qdrift_%j.out
 #SBATCH --error=../logs/gpu_qdrift_%j.err
 

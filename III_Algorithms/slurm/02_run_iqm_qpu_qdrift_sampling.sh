@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=isc26_iqm_qdrift
-#SBATCH --partition=<tutorial-partition>
 #SBATCH --output=../logs/iqm_qdrift_%j.out
 #SBATCH --error=../logs/iqm_qdrift_%j.err
 
@@ -12,7 +11,7 @@ echo ""
 
 TUTORIAL_ROOT="${TUTORIAL_ROOT:-$HOME/isc26_tutorial}"
 PYTHON_BIN="${PYTHON_BIN:-$HOME/miniconda3/envs/cudaq-env/bin/python}"
-TARGET_URL="${TARGET_URL:-<iqm-target-url>"
+TARGET_URL="${TARGET_URL:?Set TARGET_URL to the private tutorial IQM endpoint}"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/iqm_token}"
 
 cd "$TUTORIAL_ROOT/III_Algorithms" || exit 1

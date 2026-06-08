@@ -1,6 +1,5 @@
 #!/usr/bin/bash
 #SBATCH -J job_qiskit_iqm_eqe54qubit
-#SBATCH -p <gpu-node>
 #SBATCH -o ./%x_%j.out
 #SBATCH -e ./%x_%j.err
 #SBATCH --ntasks=1
@@ -11,9 +10,7 @@ conda activate cudaq-gpu-env
  
 echo ""
 echo "----------------------------------------"
-echo "Example to submit qiskit-python job on <gpu-node> nodes"
-echo "Quantum task: EQE1 54-qubit backend"
+echo "Example to submit qiskit-python job on assigned GPU/QPU nodes"
 echo "----------------------------------------"
 
 ~/conda/x86_64/envs/cudaq-gpu-env/bin/python qiskit_iqm_eqe54qubit_example_via_hpcqc.py
-

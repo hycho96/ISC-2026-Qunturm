@@ -5,7 +5,9 @@ from qiskit import transpile
 from iqm.qiskit_iqm import IQMProvider
 
 # Set up the IQM provider and backend
-iqm_server_url = 'https://<qpu-node>.<private-cluster>.lrz.de/'
+iqm_server_url = os.environ.get("IQM_SERVER_URL", "")
+if not iqm_server_url:
+    raise RuntimeError("Set IQM_SERVER_URL to the private tutorial IQM endpoint")
 token_file = "../.iqmclient_eqe1_token"
 with open(token_file) as f:
     token = f.read().strip()

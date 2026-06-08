@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=isc26_accel_postproc
-#SBATCH --partition=<tutorial-partition>
 #SBATCH --output=../logs/accelerated_postproc_%j.out
 #SBATCH --error=../logs/accelerated_postproc_%j.err
 

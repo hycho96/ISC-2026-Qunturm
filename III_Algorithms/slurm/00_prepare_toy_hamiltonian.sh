@@ -1,6 +1,5 @@
 #!/bin/bash
 #SBATCH --job-name=isc26_prepare_h2o
-#SBATCH --partition=<tutorial-partition>
 #SBATCH --output=logs/slurm_%j.out
 #SBATCH --error=logs/slurm_%j.err
 

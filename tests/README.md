@@ -1,6 +1,6 @@
 # Legacy IQM Connectivity Checks
 
-The `tests/` directory contains small Qiskit and CUDA-Q jobs for checking IQM connectivity from LRZ <private-cluster>/<gpu-node>. These are lower-level connectivity checks, not the main attendee tutorial path.
+The `tests/` directory contains small Qiskit and CUDA-Q jobs for checking IQM connectivity from the private tutorial environment. These are lower-level connectivity checks, not the main attendee tutorial path.
 
 Do not commit token files, token fragments, or job logs. The example scripts print only `Token loaded`; keep it that way.
 
@@ -18,8 +18,8 @@ Do not commit token files, token fragments, or job logs. The example scripts pri
 
 These scripts assume:
 
-- <private-cluster>/<gpu-node> access is available.
-- The `<gpu-node>` Slurm partition exists and is accepting jobs.
+- Private GPU/QPU access is available.
+- The private Slurm partition exists and is accepting jobs.
 - IQM endpoints are reachable from the selected node.
 - A tutorial-issued IQM token is available.
 - A Python environment named `cudaq-gpu-env` exists, or the job scripts are edited for the environment assigned to the tutorial.
@@ -48,7 +48,7 @@ cd ~/isc26_tutorial/tests
 python -m pip install -r requirements.txt
 ```
 
-The pinned `requirements.txt` is heavy and may be brittle on non-LRZ machines because it includes GPU/CUDA packages. Prefer validating it on the assigned LRZ node.
+The pinned `requirements.txt` is heavy and may be brittle on non-tutorial machines because it includes GPU/CUDA packages. Prefer validating it on the assigned node.
 
 ## Token Files
 
@@ -119,4 +119,4 @@ EOF
 
 **Partition unavailable**
 
-Replace `#SBATCH -p <gpu-node>` with the partition LRZ assigns for the tutorial, or run the CPU smoke tests outside this directory.
+Submit with the private partition assigned for the tutorial, or run the CPU smoke tests outside this directory.

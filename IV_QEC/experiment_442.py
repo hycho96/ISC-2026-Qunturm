@@ -9,7 +9,7 @@ def parse_args():
     parser.add_argument("--shots", type=int, default=1000, help="Shots per logical state")
     parser.add_argument(
         "--target-url",
-        default=os.environ.get("IQM_TARGET_URL", "<iqm-target-url>"),
+        default=os.environ.get("IQM_TARGET_URL", ""),
         help="IQM target URL for the QPU section",
     )
     return parser.parse_args()
@@ -118,8 +118,10 @@ if not token:
 
 os.environ["IQM_TOKEN"] = token
 
-iqm_url = ARGS.target_url # Run on IQM Resonance cloud machines if you don't currently have access to LRZ EQE
-#iqm_url = "https://<qpu-node>.<private-cluster>.lrz.de/station"
+iqm_url = ARGS.target_url
+if not iqm_url:
+    print("No IQM target URL provided; skipping QPU section.")
+    raise SystemExit(0)
 
 cudaq.set_target("iqm", url=iqm_url)
 

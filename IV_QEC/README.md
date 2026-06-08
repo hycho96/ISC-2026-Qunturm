@@ -2,7 +2,7 @@
 
 This directory contains the QEC tutorial notebook, supporting images, and a standalone CUDA-Q script.
 
-Do not commit IQM tokens, LRZ credentials, or output logs that include private access information.
+Do not commit IQM tokens, private credentials, or output logs that include private access information.
 
 ## Files
 
@@ -20,7 +20,7 @@ Run the standalone script in CPU-only mode first:
 python experiment_442.py --cpu-only
 ```
 
-This runs the `qpp-cpu` simulation section and exits before the IQM/QPU section. It is the recommended attendee checkpoint when QPU credentials or <private-cluster>/<gpu-node> access are not ready yet.
+This runs the `qpp-cpu` simulation section and exits before the IQM/QPU section. It is the recommended attendee checkpoint when QPU credentials or private GPU/QPU access are not ready yet.
 
 You can reduce runtime with:
 
@@ -43,10 +43,10 @@ If `IQM_TOKEN` is not set, the script prompts interactively. Pressing Enter skip
 ## Notebook Gaps
 
 - The notebook currently mixes CPU, QPU, and package-dependent cells. Ask attendees to run the CPU cells first and only run QPU cells after the token and endpoint are confirmed.
-- Later notebook sections may require `cudaq-qec`. Installing it can pull in a large CUDA stack, so validate this on the assigned LRZ node before the tutorial.
+- Later notebook sections may require `cudaq-qec`. Installing it can pull in a large CUDA stack, so validate this on the assigned node before the tutorial.
 - Clear notebook outputs before publishing if they contain connection errors, local paths, or any private access information.
 
 ## Known Access Dependencies
 
-- QPU cells require a valid IQM token and an IQM endpoint reachable from the selected LRZ node.
-- <private-cluster>/<gpu-node> availability should be checked before the session. If unavailable, use `--cpu-only` for the live dry run.
+- QPU cells require a valid IQM token and an IQM endpoint reachable from the selected node.
+- Private GPU/QPU availability should be checked before the session. If unavailable, use `--cpu-only` for the live dry run.

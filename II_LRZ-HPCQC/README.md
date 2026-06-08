@@ -1,38 +1,31 @@
-# Hands-On CUDA-Q Examples On LRZ
+# Hands-On CUDA-Q Examples
 
-This module contains the introductory CUDA-Q notebooks and Slurm scripts for LRZ. The primary tutorial target is <private-cluster>/<gpu-node> with NVIDIA GPU and IQM connectivity, but the examples also have a CPU smoke-test path for LRZ systems where <private-cluster> is not available.
+This module contains the introductory CUDA-Q notebooks and Slurm scripts for the tutorial. The private tutorial target includes GPU and IQM connectivity, but the examples also have a CPU smoke-test path for systems where the private GPU/QPU environment is not available.
 
-Never write LRZ account details, passwords, IQM tokens, or token fragments into this repository. Keep tokens in exported environment variables or untracked local files.
+Never write account details, passwords, IQM tokens, or token fragments into this repository. Keep tokens in exported environment variables or untracked local files.
 
 ## What Was Validated
 
 | Example | Validated path | Notes |
 | --- | --- | --- |
-| `example1/hmatrix_superposition.ipynb` | LRZ CPU node with CUDA-Q `qpp-cpu` | Converted to Python with `nbconvert`, then ran end to end. |
-| `example2/hybrid_qnn.ipynb` | LRZ CPU node with CUDA-Q `qpp-cpu` | Converted to Python with `nbconvert`, then ran end to end. |
-| `jobscript_gpu_example1.sh` and `jobscript_gpu_example2.sh` | Not validated in this dry run | These target `<gpu-node>` and require <private-cluster>/<gpu-node> access. |
+| `example1/hmatrix_superposition.ipynb` | CPU environment with CUDA-Q `qpp-cpu` | Converted to Python with `nbconvert`, then ran end to end. |
+| `example2/hybrid_qnn.ipynb` | CPU environment with CUDA-Q `qpp-cpu` | Converted to Python with `nbconvert`, then ran end to end. |
+| `jobscript_gpu_example1.sh` and `jobscript_gpu_example2.sh` | Not validated in this dry run | These require the private GPU/QPU environment. |
 
-## <private-cluster>/<gpu-node> Access Pattern
+## Private Access Pattern
 
-Use the LRZ access route assigned for the tutorial. A typical <private-cluster>/<gpu-node> route looks like this:
-
-```bash
-ssh <username>@<lrz-login-gateway>
-ssh <username>@<lrz-cluster-gateway>
-ssh <gpu-node>
-```
-
-Some sites also allow a jump-host form:
+Use the access route assigned for the tutorial in the private attendee handout. Keep hostnames, node names, partitions, account names, and endpoint URLs out of this public repository.
 
 ```bash
-ssh <gpu-node> -J <username>@<lrz-cluster-gateway>
+ssh <username>@<login-host>
+ssh <private-compute-node>
 ```
 
-<private-cluster> is a research testbed, so node names and availability can change. If <gpu-node> is unavailable during setup, use the CPU fallback below to confirm the tutorial software works.
+If the private GPU/QPU environment is unavailable during setup, use the CPU fallback below to confirm the tutorial software works.
 
 ## Environment Setup With uv
 
-On <gpu-node>, install `uv` if it is not already available:
+On the assigned system, install `uv` if it is not already available:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -61,16 +54,16 @@ uv run python -m nbconvert --to script example2/hybrid_qnn.ipynb --output-dir ex
 
 If `uv run jupyter nbconvert` fails because the `jupyter` launcher is missing, use `uv run python -m nbconvert` as shown above.
 
-## Submit <gpu-node> Jobs
+## Submit GPU/QPU Jobs
 
 From the relevant example directory:
 
 ```bash
 cd ~/isc26_tutorial/II_LRZ-HPCQC/example1
-sbatch jobscript_gpu_example1.sh
+sbatch -p <tutorial-partition> jobscript_gpu_example1.sh
 
 cd ../example2
-sbatch jobscript_gpu_example2.sh
+sbatch -p <tutorial-partition> jobscript_gpu_example2.sh
 ```
 
 Monitor jobs and inspect logs:
@@ -81,9 +74,9 @@ cat job_hmhadamard_gpu_<jobid>.out
 cat job_hmhadamard_gpu_<jobid>.err
 ```
 
-## CPU Fallback On Other LRZ Machines
+## CPU Fallback
 
-Use this path when <private-cluster>/<gpu-node> is not reachable or when attendees need a quick sanity check before GPU/QPU work:
+Use this path when the private GPU/QPU environment is not reachable or when attendees need a quick sanity check before GPU/QPU work:
 
 ```bash
 python3.11 -m venv ~/isc26_py311
@@ -107,14 +100,14 @@ cd ../example2
 MPLBACKEND=Agg python hybrid_qnn.py
 ```
 
-Or submit small CPU jobs to the partition assigned by LRZ:
+Or submit small CPU jobs to the partition assigned in the private handout:
 
 ```bash
 sbatch -p <cpu_partition> --time=00:10:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example1 && MPLBACKEND=Agg ~/isc26_py311/bin/python hmatrix_superposition.py'
 sbatch -p <cpu_partition> --time=00:15:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPCQC/example2 && MPLBACKEND=Agg ~/isc26_py311/bin/python hybrid_qnn.py'
 ```
 
-Replace `<cpu_partition>` with the partition shown by `sinfo` or provided by LRZ.
+Replace `<cpu_partition>` with the private partition name provided for the tutorial.
 
 ## IQM Authentication
 
@@ -138,12 +131,12 @@ Run the `python -m nbconvert` commands in this README before calling `sbatch`.
 
 **401 Unauthorized from IQM**
 
-Confirm that `IQM_TOKEN` is set in the shell that submits the job and that the endpoint is reachable from the selected LRZ node.
+Confirm that `IQM_TOKEN` is set in the shell that submits the job and that the endpoint is reachable from the selected system.
 
 **Job remains pending**
 
-Check `squeue -u "$USER"` and `sinfo`. <private-cluster>/<gpu-node> nodes may be unavailable during maintenance or migrations.
+Check `squeue -u "$USER"` and the private system-status instructions from the attendee handout.
 
 **No GPU detected**
 
-You are probably on a CPU-only node or partition. Use the CPU fallback path, or move to the <gpu-node>/GPU partition assigned for the tutorial.
+You are probably on a CPU-only node or partition. Use the CPU fallback path, or move to the GPU partition assigned for the tutorial in the private handout.

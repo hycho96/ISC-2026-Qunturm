@@ -14,7 +14,9 @@ with open(token_file) as f:
 os.environ["IQM_TOKEN"] = token
 
 # Set target url
-target_url = "https://<qpu-node>.<private-cluster>.lrz.de/station"
+target_url = os.environ.get("IQM_SERVER_URL", "")
+if not target_url:
+    raise RuntimeError("Set IQM_SERVER_URL to the private tutorial IQM endpoint")
 cudaq.set_target(target, url=target_url)
 
 # Define a simple kernel that applies a Hadamard gate to 

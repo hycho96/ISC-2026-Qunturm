@@ -1,6 +1,5 @@
 #!/usr/bin/bash
 #SBATCH -J job_hybrid_qnn
-#SBATCH -p <gpu-node>
 #SBATCH -o ./%x_%j.out
 #SBATCH -e ./%x_%j.err
 #SBATCH --ntasks=1
@@ -9,8 +8,7 @@
  
 echo ""
 echo "----------------------------------------"
-echo "Example to submit cudaq-python job on <gpu-node> nodes"
+echo "Example to submit cudaq-python job on assigned GPU/QPU nodes"
 echo "----------------------------------------"
 
 uv run python hybrid_qnn.py
-

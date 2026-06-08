@@ -4,45 +4,45 @@
 
 > ISC High Performance 2026 Tutorial
 
-This repository contains the tutorial materials for running CUDA-Q, IQM, quantum-algorithm, and QEC examples on LRZ systems. The intended tutorial path is LRZ first: start on an LRZ login/compute node, run the CPU smoke tests, then move to the GPU/QPU paths once the assigned partition and IQM credentials are confirmed.
+This repository contains the tutorial materials for running CUDA-Q, IQM, quantum-algorithm, and QEC examples on tutorial-provided systems. The intended path is to run the CPU smoke tests first, then move to GPU/QPU paths once private access instructions and credentials are provided.
 
-Do not commit LRZ account names, passwords, IQM tokens, token fragments, or job logs that print credentials. Use placeholders in documentation and keep secrets in local environment variables or untracked token files.
+Do not commit account names, passwords, IQM tokens, token fragments, or job logs that print credentials. Use placeholders in documentation and keep secrets in local environment variables or untracked token files.
 
 ## Repository Structure
 
 ```text
 isc26_tutorial/
-|-- II_LRZ-HPCQC/        CUDA-Q introductory notebooks and LRZ Slurm examples
+|-- II_LRZ-HPCQC/        CUDA-Q introductory notebooks and Slurm examples
 |-- III_Algorithms/      qDRIFT/SKQD-style chemistry workflow utilities and notebooks
 |-- IV_QEC/              QEC notebook, images, and standalone CUDA-Q experiment
-|-- tests/               Lower-level IQM connectivity checks for <private-cluster>/<gpu-node>
+|-- tests/               Lower-level IQM connectivity checks
 `-- README.md            This overview
 ```
 
 ## Validated Dry-Run Status
 
-The following items were tested during a pre-tutorial dry run. Treat this as the current known-good baseline and update it as LRZ access changes.
+The following items were tested during a pre-tutorial dry run. Treat this as the current known-good baseline and update it as tutorial access changes.
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| `II_LRZ-HPCQC/example1` | Passed on LRZ CPU partition | Notebook converted with `nbconvert`, then ran with CUDA-Q `qpp-cpu`. |
-| `II_LRZ-HPCQC/example2` | Passed on LRZ CPU partition | Notebook converted with `nbconvert`, then ran with CUDA-Q `qpp-cpu`. |
-| `III_Algorithms/utils/prepare_toy_hamiltonian.py` | Passed on LRZ CPU partition | Generates the H2O Hamiltonian and reference CSV files. |
-| `III_Algorithms/utils/run_qdrift_sampling.py` | CPU smoke path available | Use `--target qpp-cpu` for a small CPU smoke run. GPU and IQM runs still require the correct LRZ partition and credentials. |
-| `III_Algorithms/utils/run_csr_postprocessing.py` | GPU-only at present | Imports CuPy and is not expected to run on CPU-only LRZ nodes. |
+| `II_LRZ-HPCQC/example1` | Passed on CPU environment | Notebook converted with `nbconvert`, then ran with CUDA-Q `qpp-cpu`. |
+| `II_LRZ-HPCQC/example2` | Passed on CPU environment | Notebook converted with `nbconvert`, then ran with CUDA-Q `qpp-cpu`. |
+| `III_Algorithms/utils/prepare_toy_hamiltonian.py` | Passed on CPU environment | Generates the H2O Hamiltonian and reference CSV files. |
+| `III_Algorithms/utils/run_qdrift_sampling.py` | CPU smoke path available | Use `--target qpp-cpu` for a small CPU smoke run. GPU and IQM runs still require private system instructions and credentials. |
+| `III_Algorithms/utils/run_csr_postprocessing.py` | GPU-only at present | Imports CuPy and is not expected to run on CPU-only nodes. |
 | `IV_QEC/experiment_442.py` | CPU section passed | QPU section requires a valid IQM token and reachable IQM endpoint. |
-| <private-cluster>/<gpu-node> and IQM device paths | Access dependent | Verify the assigned LRZ route and partitions before the tutorial. |
+| Private GPU/QPU paths | Access dependent | Verify access details through the private tutorial handout before the session. |
 
-## Attendee Quick Start On LRZ
+## Attendee Quick Start
 
-Clone the repository after logging in to the LRZ system assigned for the tutorial:
+Clone the repository after logging in to the system assigned for the tutorial:
 
 ```bash
 git clone https://github.com/zohimchandani/isc26_tutorial.git
 cd isc26_tutorial
 ```
 
-For a CPU-only smoke test on a standard LRZ cluster node:
+For a CPU-only smoke test:
 
 ```bash
 python3.11 -m venv ~/isc26_py311
@@ -88,23 +88,23 @@ python utils/run_qdrift_sampling.py \
   --only-off-diagonal
 ```
 
-## LRZ Workflow Notes
+## Workflow Notes
 
-- The `II_LRZ-HPCQC` Slurm scripts target <private-cluster>/<gpu-node> GPU nodes and assume `uv` is available.
-- If <private-cluster>/<gpu-node> is unavailable, use the CPU smoke-test path above on the LRZ machine you can access.
+- The `II_LRZ-HPCQC` Slurm scripts target a private GPU/QPU environment and assume `uv` is available.
+- If the private GPU/QPU environment is unavailable, use the CPU smoke-test path above.
 - First-time Python environments can be large. The validated environment with CUDA-Q, PyTorch, and chemistry packages was close to 10 GB.
 - Generate Python scripts from the notebooks before submitting the `II_LRZ-HPCQC` jobs; the generated scripts are intentionally gitignored.
-- IQM QPU runs require a tutorial-issued token and a reachable IQM endpoint from the selected LRZ system.
+- IQM QPU runs require a tutorial-issued token and a reachable IQM endpoint from the selected system.
 
 ## Module Guides
 
-- [LRZ HPCQC examples](II_LRZ-HPCQC/README.md)
+- [HPCQC examples](II_LRZ-HPCQC/README.md)
 - [Algorithm workflow notes](III_Algorithms/README.txt)
 - [QEC workflow notes](IV_QEC/README.md)
 - [Legacy IQM connectivity checks](tests/README.md)
 
 ## Remaining Documentation Gaps
 
-- Confirm the exact LRZ tutorial account onboarding path, partitions, and <private-cluster>/<gpu-node> availability before attendees arrive.
+- Confirm the exact tutorial account onboarding path, private partitions, and GPU/QPU availability before attendees arrive.
 - Add the final IQM endpoint names and token-delivery instructions in a private channel or attendee handout, not in this public repository.
 - Add a license file before public redistribution if Apache 2.0 or another license is intended.
