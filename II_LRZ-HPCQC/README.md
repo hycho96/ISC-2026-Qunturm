@@ -2,7 +2,7 @@
 
 This module contains the introductory CUDA-Q notebooks and Slurm scripts for the tutorial. The private tutorial target includes GPU and IQM connectivity, but the examples also have a CPU smoke-test path for systems where the private GPU/QPU environment is not available.
 
-Never write account details, passwords, IQM tokens, token fragments, private hostnames, node names, partitions, or endpoint URLs into this repository. Keep those values in the private attendee handout, exported environment variables, or untracked local files.
+Never write account details, passwords, IQM tokens, token fragments, partition names, or IQM endpoint URLs into this repository. Keep those values in the private attendee handout, exported environment variables, or untracked local files.
 
 ## What Was Validated
 
@@ -12,13 +12,44 @@ Never write account details, passwords, IQM tokens, token fragments, private hos
 | `example2/hybrid_qnn.ipynb` | CPU environment with CUDA-Q `qpp-cpu` | Converted to Python with `nbconvert`, then ran end to end. |
 | `jobscript_gpu_example1.sh` and `jobscript_gpu_example2.sh` | Not validated in this dry run | These require the private GPU/QPU environment. |
 
-## Private Access Pattern
+## Access to LRZ BEAST Node
 
-Use the access route assigned for the tutorial in the private attendee handout. Keep hostnames, node names, partitions, account names, and endpoint URLs out of this public repository.
+If your account has been granted access to the cluster, follow the instructions below.
+
+### Step 1 — Login to BEAST
 
 ```bash
-ssh <username>@<login-host>
-ssh <private-compute-node>
+ssh -J <username>@qclogin.srv.lrz.de <username>@login.beast.lrz.de
+```
+
+### Step 2 — Login to Wolpertinger
+
+```bash
+ssh <username>@wolpy01
+```
+
+### Optional: Configure SSH Login
+
+Add the following to `~/.ssh/config` to avoid typing the full command each time:
+
+```
+Host beast-login
+    HostName login.beast.lrz.de
+    User <your-username>
+    ProxyJump qclogin.srv.lrz.de
+    ServerAliveInterval 90
+```
+
+With this configuration, logging in to BEAST is simplified to:
+
+```bash
+ssh beast-login
+```
+
+Then from BEAST, log in to Wolpertinger:
+
+```bash
+ssh wolpy01
 ```
 
 If the private GPU/QPU environment is unavailable during setup, use the CPU fallback below to confirm the tutorial software works.
@@ -53,6 +84,30 @@ uv run python -m nbconvert --to script example2/hybrid_qnn.ipynb --output-dir ex
 ```
 
 If `uv run jupyter nbconvert` fails because the `jupyter` launcher is missing, use `uv run python -m nbconvert` as shown above.
+
+
+## IQM Authentication
+
+Two QPU paths are available, each using a different endpoint variable.
+
+**`DEVICE = "qpu"` (example1) / `INFERENCE_TARGET = "iqm-resonance"` (example2)** — IQM Resonance cloud endpoint:
+
+```bash
+export IQM_TOKEN="<tutorial-token>"
+export IQM_TARGET_URL="<resonance-endpoint>"
+sbatch jobscript_gpu_example1.sh   # or example2
+```
+
+**`DEVICE = "hpcqc"` (example1) / `INFERENCE_TARGET = "iqm-hpcqc"` (example2)** — private LRZ cluster endpoint:
+
+```bash
+export IQM_TOKEN="<tutorial-token>"
+export IQM_SERVER_URL="<private-lrz-endpoint>"
+sbatch jobscript_gpu_example1.sh   # or example2
+```
+
+`sbatch` inherits exported variables from the submitting shell. Do not echo the token into logs. Do not commit token files.
+
 
 ## Submit GPU/QPU Jobs
 
@@ -109,15 +164,7 @@ sbatch -p <cpu-partition> --time=00:15:00 --wrap='cd ~/isc26_tutorial/II_LRZ-HPC
 
 Replace `<cpu-partition>` with the private partition name provided for the tutorial.
 
-## IQM Authentication
 
-For QPU runs, export the tutorial-issued IQM token before submitting jobs:
-
-```bash
-export IQM_TOKEN="<tutorial-token>"
-```
-
-`sbatch` inherits exported variables from the submitting shell. Do not echo the token into logs. Do not commit token files.
 
 ## Related Connectivity Checks
 
